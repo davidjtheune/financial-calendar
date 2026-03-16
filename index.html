@@ -405,17 +405,71 @@ function toggleDark(){
   try{localStorage.setItem('finCal_dark',on?'1':'0');}catch(e){}
 }
 
-// ── Persistence ───────────────────────────────────────────────────────────────
-function save(){
-  try{ localStorage.setItem('finCal_v3',JSON.stringify({transactions:state.transactions,startingBalance:state.startingBalance})); }catch(e){}
+// ── Persistence (IndexedDB) ───────────────────────────────────────────────────
+let db = null;
+
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('finCal_db',1);
+    req.onupgradeneeded=e=>{
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains('transactions'))
+        d.createObjectStore('transactions',{keyPath:'id'});
+      if(!d.objectStoreNames.contains('settings'))
+        d.createObjectStore('settings',{keyPath:'key'});
+    };
+    req.onsuccess=e=>{db=e.target.result;resolve();};
+    req.onerror=e=>reject(e.target.error);
+  });
 }
-function load(){
+
+function idbReq(req){
+  return new Promise((res,rej)=>{
+    req.onsuccess=e=>res(e.target.result);
+    req.onerror=e=>rej(e.target.error);
+  });
+}
+
+function save(){
+  if(!db) return;
+  const tx=db.transaction(['transactions','settings'],'readwrite');
+  const ts=tx.objectStore('transactions');
+  const ss=tx.objectStore('settings');
+  ts.clear();
+  state.transactions.forEach(t=>ts.put(t));
+  ss.put({key:'startingBalance',value:state.startingBalance});
+}
+
+async function load(){
   try{
-    const raw=localStorage.getItem('finCal_v3');
-    if(raw){const d=JSON.parse(raw); state.transactions=d.transactions||[]; state.startingBalance=Number(d.startingBalance)||0;}
-    const dark=localStorage.getItem('finCal_dark');
-    applyDark(dark==='1');
-  }catch(e){}
+    await idbOpen();
+    const tx=db.transaction(['transactions','settings'],'readonly');
+    const txsReq=tx.objectStore('transactions').getAll();
+    const balReq=tx.objectStore('settings').get('startingBalance');
+    const[txs,balRec]=await Promise.all([idbReq(txsReq),idbReq(balReq)]);
+    if(txs.length>0||balRec){
+      state.transactions=txs;
+      state.startingBalance=balRec?Number(balRec.value):0;
+    } else {
+      // Migrate existing localStorage data on first run
+      const raw=localStorage.getItem('finCal_v3');
+      if(raw){
+        const d=JSON.parse(raw);
+        state.transactions=d.transactions||[];
+        state.startingBalance=Number(d.startingBalance)||0;
+        save();
+        localStorage.removeItem('finCal_v3');
+      }
+    }
+  }catch(e){
+    // Fallback: read from localStorage if IndexedDB unavailable
+    try{
+      const raw=localStorage.getItem('finCal_v3');
+      if(raw){const d=JSON.parse(raw);state.transactions=d.transactions||[];state.startingBalance=Number(d.startingBalance)||0;}
+    }catch(e2){}
+  }
+  const dark=localStorage.getItem('finCal_dark');
+  applyDark(dark==='1');
 }
 
 // ── Core Logic ────────────────────────────────────────────────────────────────
@@ -825,9 +879,7 @@ document.addEventListener('keydown',e=>{
 });
 
 // ── Boot ───────────────────────────────────────────────────────────────────────
-load();
-render();
-initCollapsible();
+load().then(()=>{ render(); initCollapsible(); });
 </script>
 </body>
 </html>
