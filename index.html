@@ -155,6 +155,16 @@ body.dark .chevron{color:#6b7a9a}
 .import-status.ok{color:#15803d}.import-status.err{color:#b91c1c}
 body.dark .import-status.ok{color:#4ade80}
 body.dark .import-status.err{color:#f87171}
+/* NAS Sync */
+.nas-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nas-status{font-size:12px;font-weight:600;flex-shrink:0}
+.nas-status.connected{color:#15803d}
+.nas-status.disconnected{color:#94a3b8}
+.nas-folder-name{font-size:11px;color:#64748b;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nas-note{font-size:10.5px;color:#94a3b8;margin-top:6px;line-height:1.5}
+body.dark .nas-status.connected{color:#4ade80}
+body.dark .nas-folder-name{color:#6b7a9a}
+body.dark .nas-note{color:#6b7a9a}
 .bal-row{display:flex;gap:8px;align-items:center}
 .bal-row input{flex:1;padding:9px 11px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;transition:border-color .12s}
 .bal-row input:focus{border-color:#2563eb}
@@ -340,6 +350,19 @@ body.dark .all-tx-list::-webkit-scrollbar-thumb{background:#30374a}
         <div class="import-status" id="import-status"></div>
       </div>
       <div class="settings-sec">
+        <h3>NAS / Local Folder Sync</h3>
+        <div class="nas-row">
+          <span class="nas-status disconnected" id="nas-status">&#9900; Not configured</span>
+          <span class="nas-folder-name" id="nas-folder-name"></span>
+        </div>
+        <div class="io-row" style="margin-top:8px">
+          <button class="btn btn-s" onclick="pickNasFolder()">&#128194; Set Folder</button>
+          <button class="btn btn-s" id="btn-nas-clear" style="display:none" onclick="clearNasFolder()">&#215; Clear</button>
+          <button class="btn btn-s" id="btn-nas-load" style="display:none" onclick="nasLoadAndApply()">&#8679; Load from NAS</button>
+        </div>
+        <p class="nas-note">Pick a folder on your mapped NAS drive. The file <strong>fincal-data.json</strong> is saved there automatically on every change.<br>Requires Chrome or Edge.</p>
+      </div>
+      <div class="settings-sec">
         <h3>Starting Balance</h3>
         <div class="bal-row">
           <input type="number" step="0.01" id="bal-input" placeholder="0.00"/>
@@ -438,6 +461,7 @@ function save(){
   ts.clear();
   state.transactions.forEach(t=>ts.put(t));
   ss.put({key:'startingBalance',value:state.startingBalance});
+  nasWrite(); // fire-and-forget sync to NAS folder if configured
 }
 
 async function load(){
@@ -878,8 +902,162 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter')&&document.getElementById('modal-backdrop').classList.contains('open')) saveTx();
 });
 
+// ── NAS / File System Sync ────────────────────────────────────────────────────
+const NAS_FILENAME = 'fincal-data.json';
+let nasHandle = null;
+
+function nasIdbOpen(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open('finCal_nas',1);
+    req.onupgradeneeded=e=>e.target.result.createObjectStore('handles');
+    req.onsuccess=e=>res(e.target.result);
+    req.onerror=e=>rej(e.target.error);
+  });
+}
+function nasIdbGet(key){
+  return nasIdbOpen().then(db=>new Promise((res,rej)=>{
+    const req=db.transaction('handles','readonly').objectStore('handles').get(key);
+    req.onsuccess=e=>res(e.target.result);
+    req.onerror=e=>rej(e.target.error);
+  }));
+}
+function nasIdbSet(key,val){
+  return nasIdbOpen().then(db=>new Promise((res,rej)=>{
+    const tx=db.transaction('handles','readwrite');
+    tx.objectStore('handles').put(val,key);
+    tx.oncomplete=()=>res();
+    tx.onerror=e=>rej(e.target.error);
+  }));
+}
+function nasIdbDel(key){
+  return nasIdbOpen().then(db=>new Promise((res,rej)=>{
+    const tx=db.transaction('handles','readwrite');
+    tx.objectStore('handles').delete(key);
+    tx.oncomplete=()=>res();
+    tx.onerror=e=>rej(e.target.error);
+  }));
+}
+
+async function nasEnsurePermission(){
+  if(!nasHandle) return false;
+  let perm=await nasHandle.queryPermission({mode:'readwrite'});
+  if(perm==='granted') return true;
+  perm=await nasHandle.requestPermission({mode:'readwrite'});
+  return perm==='granted';
+}
+
+async function nasWrite(){
+  if(!nasHandle) return;
+  try{
+    if(!await nasEnsurePermission()) return;
+    const fh=await nasHandle.getFileHandle(NAS_FILENAME,{create:true});
+    const w=await fh.createWritable();
+    await w.write(JSON.stringify({startingBalance:state.startingBalance,transactions:state.transactions},null,2));
+    await w.close();
+  }catch(e){ console.warn('NAS write failed:',e); }
+}
+
+async function nasReadData(){
+  if(!nasHandle) return null;
+  try{
+    if(!await nasEnsurePermission()) return null;
+    const fh=await nasHandle.getFileHandle(NAS_FILENAME);
+    const file=await fh.getFile();
+    return JSON.parse(await file.text());
+  }catch(e){
+    if(e.name!=='NotFoundError') console.warn('NAS read failed:',e);
+    return null;
+  }
+}
+
+async function nasLoadAndApply(){
+  const data=await nasReadData();
+  const status=document.getElementById('import-status');
+  if(!data){
+    if(status){ status.textContent='✗ Could not read from NAS folder.'; status.className='import-status err';
+      setTimeout(()=>{if(status)status.textContent='';},4000); }
+    return;
+  }
+  if(typeof data.startingBalance==='undefined'||!Array.isArray(data.transactions)){
+    if(status){ status.textContent='✗ Invalid file on NAS.'; status.className='import-status err';
+      setTimeout(()=>{if(status)status.textContent='';},4000); }
+    return;
+  }
+  state.startingBalance=Number(data.startingBalance)||0;
+  state.transactions=data.transactions;
+  save(); render();
+  document.getElementById('bal-input').value=state.startingBalance;
+  renderAllTxList();
+  if(status){
+    status.textContent='✓ Loaded '+data.transactions.length+' transactions from NAS.';
+    status.className='import-status ok';
+    setTimeout(()=>{if(status)status.textContent='';},4000);
+  }
+}
+
+function updateNasUI(){
+  const statusEl=document.getElementById('nas-status');
+  const nameEl=document.getElementById('nas-folder-name');
+  const clearBtn=document.getElementById('btn-nas-clear');
+  const loadBtn=document.getElementById('btn-nas-load');
+  if(!statusEl) return;
+  if(nasHandle){
+    statusEl.textContent='● Connected';
+    statusEl.className='nas-status connected';
+    if(nameEl) nameEl.textContent=nasHandle.name;
+    if(clearBtn) clearBtn.style.display='';
+    if(loadBtn) loadBtn.style.display='';
+  }else{
+    statusEl.textContent='○ Not configured';
+    statusEl.className='nas-status disconnected';
+    if(nameEl) nameEl.textContent='';
+    if(clearBtn) clearBtn.style.display='none';
+    if(loadBtn) loadBtn.style.display='none';
+  }
+}
+
+async function pickNasFolder(){
+  if(!window.showDirectoryPicker){
+    alert('File System Access API not supported.\nPlease use Chrome or Edge.');
+    return;
+  }
+  try{
+    const handle=await window.showDirectoryPicker({mode:'readwrite'});
+    nasHandle=handle;
+    await nasIdbSet('nasDir',handle);
+    await nasWrite();
+    updateNasUI();
+  }catch(e){
+    if(e.name!=='AbortError') console.warn('Folder picker error:',e);
+  }
+}
+
+async function clearNasFolder(){
+  nasHandle=null;
+  await nasIdbDel('nasDir');
+  updateNasUI();
+}
+
+async function initNas(){
+  try{
+    const handle=await nasIdbGet('nasDir');
+    if(!handle) return;
+    nasHandle=handle;
+    // Only read silently if permission already granted (no prompt on page load)
+    const perm=await handle.queryPermission({mode:'readwrite'});
+    if(perm==='granted'){
+      const data=await nasReadData();
+      if(data&&Array.isArray(data.transactions)){
+        state.startingBalance=Number(data.startingBalance)||0;
+        state.transactions=data.transactions;
+        save();
+      }
+    }
+  }catch(e){ console.warn('NAS init error:',e); }
+}
+
 // ── Boot ───────────────────────────────────────────────────────────────────────
-load().then(()=>{ render(); initCollapsible(); });
+load().then(()=>initNas()).then(()=>{ render(); initCollapsible(); updateNasUI(); });
 </script>
 </body>
 </html>
