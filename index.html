@@ -45,7 +45,7 @@ input,select{font-family:inherit}
 .cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);background:#f8fafc;border-bottom:1px solid #e2e8f0}
 .cal-dow{text-align:center;padding:9px 0;font-size:11px;font-weight:700;color:#64748b;letter-spacing:.5px;text-transform:uppercase}
 #cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
-.cal-cell{border-right:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;min-height:88px;padding:7px;position:relative;display:flex;flex-direction:column;gap:3px;transition:background .12s}
+.cal-cell{border-right:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;height:105px;padding:7px;position:relative;display:flex;flex-direction:column;gap:3px;transition:background .12s;overflow:hidden}
 .cal-cell:nth-child(7n){border-right:none}
 .cal-cell.empty{background:#fafafa}
 .cal-cell.clickable{cursor:pointer}
@@ -54,8 +54,8 @@ input,select{font-family:inherit}
 .day-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:600;color:#334155;flex-shrink:0}
 .cal-cell.today{outline:2px solid #2563eb;outline-offset:-2px}
 .cal-cell.today .day-num{background:#2563eb;color:#fff}
-.day-pills{display:flex;flex-direction:column;gap:2px;flex:1;overflow:hidden}
-.pill{font-size:10px;font-weight:500;padding:1px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-pills{display:flex;flex-direction:column;gap:2px;flex:1;overflow:hidden;min-width:0}
+.pill{font-size:10px;font-weight:500;padding:1px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;width:100%}
 .pill.income{background:transparent;color:#15803d;border:1px solid #86efac}
 .pill.expense{background:transparent;color:#b91c1c;border:1px solid #fca5a5}
 .pill-more{font-size:9.5px;color:#94a3b8}
@@ -180,6 +180,72 @@ body.dark .nas-note{color:#6b7a9a}
 .all-tx-list::-webkit-scrollbar{width:5px}
 .all-tx-list::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
 
+/* ── Notes / Textarea ── */
+.field textarea{padding:9px 11px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;color:#0f172a;outline:none;transition:border-color .12s;width:100%;background:#fff;resize:vertical;min-height:60px;font-family:inherit}
+.field textarea:focus{border-color:#2563eb}
+
+/* ── Confirmed toggle row ── */
+.confirm-row{display:flex;align-items:center;gap:8px;padding:9px 11px;background:#f8fafc;border-radius:8px;border:1.5px solid #e2e8f0;cursor:pointer;user-select:none}
+.confirm-row input[type=checkbox]{width:14px;height:14px;accent-color:#2563eb;cursor:pointer;flex-shrink:0}
+.confirm-row span{font-size:12px;font-weight:500;color:#334155}
+
+/* ── Unconfirmed transactions ── */
+.tx-card.unconfirmed{border-style:dashed;opacity:.82}
+.pill.unconfirmed{opacity:.65}
+.unconfirmed-badge{font-size:9.5px;font-weight:600;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:8px;margin-left:4px}
+.tx-notes{font-size:10.5px;color:#64748b;margin-top:3px;font-style:italic;line-height:1.4;word-break:break-word}
+
+/* ── CSV Import Modal ── */
+#csv-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:center;justify-content:center;padding:16px}
+#csv-backdrop.open{display:flex}
+.csv-modal{background:#fff;border-radius:16px;width:100%;max-width:740px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+.csv-modal .modal-hdr{flex-shrink:0}
+.csv-modal-body{padding:16px 20px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.csv-format-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.csv-format-row>label{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+.csv-format-row select{padding:7px 10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;color:#0f172a;background:#fff;outline:none;transition:border-color .12s}
+.csv-format-row select:focus{border-color:#2563eb}
+.csv-map-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.csv-map-grid .field select,.csv-map-grid .field input{font-size:12px;padding:7px 9px}
+.csv-preview-hdr{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.4px}
+.csv-table-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px}
+.csv-table{width:100%;border-collapse:collapse;font-size:12px}
+.csv-table th{text-align:left;padding:7px 10px;background:#f8fafc;border-bottom:1.5px solid #e2e8f0;font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+.csv-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.csv-table tr:last-child td{border-bottom:none}
+.csv-table tr.dup-row{background:#fffbeb}
+.dup-badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+.dup-exact{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.dup-likely{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.dup-nearby{background:#eff6ff;color:#1e40af;border:1px solid #93c5fd}
+.dup-manual{background:#f0fdf4;color:#166534;border:1px solid #86efac}
+.csv-table tr.nearby-row{background:#f0f7ff}
+.csv-match-btn{font-size:10px;font-weight:600;padding:2px 7px;border-radius:5px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#475569;cursor:pointer;white-space:nowrap;transition:all .12s;flex-shrink:0}
+.csv-match-btn:hover{border-color:#93c5fd;color:#2563eb;background:#eff6ff}
+.csv-match-cell{display:flex;flex-direction:column;gap:4px}
+.csv-match-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.csv-replace-row{display:flex;align-items:center;gap:4px;font-size:10px;color:#64748b;cursor:pointer;user-select:none}
+.csv-replace-row input{accent-color:#2563eb;cursor:pointer}
+/* Match picker overlay */
+.csv-match-picker-wrap{display:none;position:absolute;inset:0;z-index:10;background:rgba(0,0,0,.35);align-items:center;justify-content:center;padding:20px}
+.csv-match-picker-wrap.open{display:flex}
+.csv-match-inner{background:#fff;border-radius:14px;width:100%;max-width:500px;max-height:72vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.csv-match-search{width:100%;padding:8px 11px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;font-family:inherit}
+.csv-match-search:focus{border-color:#2563eb}
+.csv-match-list{overflow-y:auto;padding:8px;flex:1}
+.csv-match-item{padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:10px;border:1px solid transparent;transition:background .1s}
+.csv-match-item:hover{background:#f0f7ff;border-color:#bfdbfe}
+.cmi-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.cmi-name{flex:1;font-size:12px;font-weight:600;color:#1e293b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmi-date{font-size:10.5px;color:#94a3b8;flex-shrink:0}
+.cmi-amt{font-size:12px;font-weight:700;flex-shrink:0}
+.csv-sel-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.csv-sel-all{display:flex;align-items:center;gap:5px;font-size:11px;color:#64748b;cursor:pointer}
+.csv-sel-all input{accent-color:#2563eb}
+.csv-import-count{font-size:11px;font-weight:700;color:#2563eb}
+.csv-empty{text-align:center;padding:28px;color:#94a3b8;font-size:12px}
+.csv-type-note{font-size:10.5px;color:#94a3b8;margin-top:-4px}
+
 /* ── Dark Mode ── */
 body.dark{background:#0d1117;color:#e2e8f0}
 body.dark #topbar{background:#161b22;box-shadow:0 2px 8px rgba(0,0,0,.5)}
@@ -235,6 +301,44 @@ body.dark .all-tx-row{background:#161b22;border-color:#30374a}
 body.dark .all-tx-row .atx-name{color:#e2e8f0}
 body.dark .all-tx-row .atx-detail{color:#6b7a9a}
 body.dark .all-tx-list::-webkit-scrollbar-thumb{background:#30374a}
+
+body.dark .field textarea{background:#161b22;border-color:#30374a;color:#e2e8f0}
+body.dark .field textarea:focus{border-color:#3b82f6}
+body.dark .confirm-row{background:#161b22;border-color:#30374a}
+body.dark .confirm-row span{color:#e2e8f0}
+body.dark .tx-card.unconfirmed{border-color:#4a5568}
+body.dark .unconfirmed-badge{background:#3d2e00;color:#fbbf24}
+body.dark .tx-notes{color:#8b9ab4}
+body.dark .csv-modal{background:#1c2333}
+body.dark .csv-modal .modal-hdr{border-bottom-color:#30374a}
+body.dark .csv-modal-body{background:#1c2333}
+body.dark .csv-format-row select{background:#161b22;border-color:#30374a;color:#e2e8f0}
+body.dark .csv-map-grid .field select{background:#161b22;border-color:#30374a;color:#e2e8f0}
+body.dark .csv-table-wrap{border-color:#30374a}
+body.dark .csv-table th{background:#161b22;border-bottom-color:#30374a;color:#8b9ab4}
+body.dark .csv-table td{border-bottom-color:#30374a}
+body.dark .csv-table{color:#e2e8f0}
+body.dark .csv-table tr.dup-row{background:#2a1f00}
+body.dark .dup-exact{background:#3d0000;color:#fca5a5;border-color:#7f1d1d}
+body.dark .dup-likely{background:#3d2e00;color:#fbbf24;border-color:#78350f}
+body.dark .dup-nearby{background:#1e2a4a;color:#93c5fd;border-color:#1e3a5f}
+body.dark .dup-manual{background:#14532d;color:#86efac;border-color:#166534}
+body.dark .csv-table tr.nearby-row{background:#1a1f3a}
+body.dark .csv-match-btn{background:#1c2333;border-color:#30374a;color:#8b9ab4}
+body.dark .csv-match-btn:hover{border-color:#60a5fa;color:#60a5fa;background:#1a2a3d}
+body.dark .csv-replace-row{color:#8b9ab4}
+body.dark .csv-match-inner{background:#1c2333}
+body.dark .csv-match-inner .modal-hdr{border-bottom-color:#30374a}
+body.dark .csv-match-search{background:#161b22;border-color:#30374a;color:#e2e8f0}
+body.dark .csv-match-search:focus{border-color:#3b82f6}
+body.dark .csv-match-item:hover{background:#1f2d3d;border-color:#1e3a5f}
+body.dark .cmi-name{color:#e2e8f0}
+body.dark .cmi-date{color:#6b7a9a}
+body.dark .csv-match-inner .modal-hdr+div{border-bottom-color:#30374a}
+body.dark .csv-preview-hdr{color:#8b9ab4}
+body.dark .csv-sel-all{color:#8b9ab4}
+body.dark .csv-import-count{color:#60a5fa}
+body.dark .csv-type-note{color:#6b7a9a}
 
 @media(max-width:820px){
   #layout{flex-direction:column;padding:12px 14px}
@@ -311,8 +415,19 @@ body.dark .all-tx-list::-webkit-scrollbar-thumb{background:#30374a}
           <option value="daily">Every day</option>
           <option value="weekly">Every week</option>
           <option value="monthly">Every month</option>
+          <option value="weekdays">Every weekday (Mon–Fri)</option>
+          <option value="weekends">Every weekend (Sat–Sun)</option>
         </select>
       </div>
+      <div class="field" id="f-repetitions-wrap" style="display:none">
+        <label>Max Repetitions</label>
+        <input type="number" id="f-repetitions" min="1" step="1" placeholder="Unlimited"/>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="f-notes" placeholder="Optional notes…"></textarea></div>
+      <label class="confirm-row">
+        <input type="checkbox" id="f-confirmed" checked>
+        <span>Confirmed — counts toward past &amp; today balance</span>
+      </label>
     </div>
     <div class="modal-foot">
       <button class="btn btn-d" id="btn-del-tx" style="display:none">Delete</button>
@@ -346,6 +461,10 @@ body.dark .all-tx-list::-webkit-scrollbar-thumb{background:#30374a}
           <button class="btn btn-s" onclick="exportData()">&#8681; Export .txt</button>
           <button class="btn btn-s" onclick="document.getElementById('import-file').click()">&#8679; Import .txt</button>
           <input type="file" id="import-file" accept=".txt" style="display:none" onchange="importData(this)"/>
+        </div>
+        <div class="io-row" style="margin-top:8px">
+          <button class="btn btn-s" onclick="openCSVImport()">&#8679; Import CSV</button>
+          <input type="file" id="csv-file-input" accept=".csv,.CSV" style="display:none" onchange="handleCSVFile(this)"/>
         </div>
         <div class="import-status" id="import-status"></div>
       </div>
@@ -388,6 +507,79 @@ body.dark .all-tx-list::-webkit-scrollbar-thumb{background:#30374a}
   </div>
 </div>
 
+<!-- ── CSV Import Modal ── -->
+<div id="csv-backdrop">
+  <!-- Match picker overlay (sits on top of csv-modal) -->
+  <div id="csv-match-picker" class="csv-match-picker-wrap">
+    <div class="csv-match-inner">
+      <div class="modal-hdr">
+        <span class="modal-title">Select Matching Transaction</span>
+        <button class="modal-close" onclick="closeMatchPicker()">&#215;</button>
+      </div>
+      <div style="padding:10px 16px;border-bottom:1px solid #f1f5f9">
+        <input type="text" id="csv-match-search" class="csv-match-search" placeholder="Search by name or date…" oninput="renderMatchPickerList(this.value)">
+      </div>
+      <div id="csv-match-list" class="csv-match-list"></div>
+    </div>
+  </div>
+  <div class="csv-modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="csv-modal-title">Import CSV</span>
+      <button class="modal-close" onclick="closeCSVModal()">&#215;</button>
+    </div>
+    <div class="csv-modal-body">
+      <div class="csv-format-row">
+        <label>Bank Format:</label>
+        <select id="csv-preset" onchange="renderCSVPresetControls();refreshCSVPreview()">
+          <option value="capital-one-credit">Capital One (Credit Card)</option>
+          <option value="capital-one-checking">Capital One (Checking / Savings)</option>
+          <option value="chase">Chase</option>
+          <option value="custom">Custom / Other Bank</option>
+        </select>
+      </div>
+      <div id="csv-custom-wrap" style="display:none;flex-direction:column;gap:8px">
+        <div class="csv-map-grid">
+          <div class="field"><label>Date Column</label><select id="csv-col-date" onchange="refreshCSVPreview()"><option value="">— select —</option></select></div>
+          <div class="field"><label>Name / Description Column</label><select id="csv-col-name" onchange="refreshCSVPreview()"><option value="">— select —</option></select></div>
+        </div>
+        <div class="field"><label>Amount Format</label>
+          <select id="csv-type-mode" onchange="updateCSVTypeModeUI();refreshCSVPreview()">
+            <option value="signed">Single column — negative=expense, positive=income</option>
+            <option value="signed-inv">Single column — positive=expense, negative=income</option>
+            <option value="debit-credit">Separate Debit &amp; Credit columns</option>
+          </select>
+        </div>
+        <div id="csv-single-wrap" class="csv-map-grid">
+          <div class="field"><label>Amount Column</label><select id="csv-col-amount" onchange="refreshCSVPreview()"><option value="">— select —</option></select></div>
+        </div>
+        <div id="csv-debit-credit-wrap" class="csv-map-grid" style="display:none">
+          <div class="field"><label>Debit Column (Expense)</label><select id="csv-col-debit" onchange="refreshCSVPreview()"><option value="">— select —</option></select></div>
+          <div class="field"><label>Credit Column (Income)</label><select id="csv-col-credit" onchange="refreshCSVPreview()"><option value="">— select —</option></select></div>
+        </div>
+      </div>
+      <div class="csv-sel-bar">
+        <div class="csv-preview-hdr">Transactions Found</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <label class="csv-sel-all"><input type="checkbox" id="csv-sel-all" checked onchange="csvSelectAll(this.checked)"> Select all</label>
+          <span class="csv-import-count" id="csv-import-count">0 selected</span>
+        </div>
+      </div>
+      <div class="csv-table-wrap">
+        <table class="csv-table">
+          <thead><tr>
+            <th style="width:30px"></th><th>Date</th><th>Description</th><th>Amount</th><th>Match</th>
+          </tr></thead>
+          <tbody id="csv-preview-body"><tr><td colspan="6" class="csv-empty">Select a file to preview transactions.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeCSVModal()">Cancel</button>
+      <button class="btn btn-p" id="btn-csv-confirm" onclick="confirmCSVImport()">Import 0</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ── State ────────────────────────────────────────────────────────────────────
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -410,7 +602,7 @@ function parseDate(s){ const[y,m,d]=s.split('-').map(Number); return new Date(y,
 function fmtMoney(v){ const a=Math.abs(v); return '$'+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function fmtSigned(v){ if(v>0) return '+'+fmtMoney(v); if(v<0) return '-'+fmtMoney(v); return fmtMoney(v); }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2); }
-function recLabel(r){ return {none:'',daily:'Daily',weekly:'Weekly',monthly:'Monthly'}[r]||''; }
+function recLabel(r){ return {none:'',daily:'Daily',weekly:'Weekly',monthly:'Monthly',weekdays:'Weekdays',weekends:'Weekends'}[r]||''; }
 function displayDate(s){
   const d=parseDate(s);
   return d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
@@ -503,10 +695,37 @@ function getTxsForDate(dateStr){
     const td=parseDate(t.date);
     const diff=Math.round((date-td)/86400000);
     if(diff<0) return false;
+    // Unconfirmed transactions are excluded from past and today
+    if(t.confirmed===false && dateStr<=todayStr) return false;
+    const maxRep=t.repetitions||Infinity;
     if(t.recurring==='none') return diff===0;
-    if(t.recurring==='daily') return true;
-    if(t.recurring==='weekly') return diff%7===0;
-    if(t.recurring==='monthly') return date.getDate()===td.getDate();
+    if(t.recurring==='daily') return diff+1<=maxRep;
+    if(t.recurring==='weekly'){
+      if(diff%7!==0) return false;
+      return Math.floor(diff/7)+1<=maxRep;
+    }
+    if(t.recurring==='monthly'){
+      if(date.getDate()!==td.getDate()) return false;
+      if(maxRep===Infinity) return true;
+      const occ=(date.getFullYear()-td.getFullYear())*12+(date.getMonth()-td.getMonth())+1;
+      return occ<=maxRep;
+    }
+    if(t.recurring==='weekdays'){
+      const day=date.getDay();
+      if(day<1||day>5) return false;
+      if(maxRep===Infinity) return true;
+      let count=0,cur=new Date(td);
+      while(cur<=date){const d=cur.getDay();if(d>=1&&d<=5)count++;cur.setDate(cur.getDate()+1);}
+      return count<=maxRep;
+    }
+    if(t.recurring==='weekends'){
+      const day=date.getDay();
+      if(day!==0&&day!==6) return false;
+      if(maxRep===Infinity) return true;
+      let count=0,cur=new Date(td);
+      while(cur<=date){const d=cur.getDay();if(d===0||d===6)count++;cur.setDate(cur.getDate()+1);}
+      return count<=maxRep;
+    }
     return false;
   });
 }
@@ -518,13 +737,26 @@ function getBalanceUpTo(dateStr){
     const td=parseDate(t.date);
     const diff=Math.round((target-td)/86400000);
     if(diff<0) return;
+    // Unconfirmed transactions with a start date on/before today are excluded from balance
+    if(t.confirmed===false && t.date<=todayStr) return;
     const amt=t.type==='income'?Number(t.amount):-Number(t.amount);
+    const maxRep=t.repetitions||Infinity;
     if(t.recurring==='none'){ bal+=amt; }
-    else if(t.recurring==='daily'){ bal+=amt*(diff+1); }
-    else if(t.recurring==='weekly'){ bal+=amt*(Math.floor(diff/7)+1); }
+    else if(t.recurring==='daily'){ bal+=amt*Math.min(diff+1,maxRep); }
+    else if(t.recurring==='weekly'){ bal+=amt*Math.min(Math.floor(diff/7)+1,maxRep); }
     else if(t.recurring==='monthly'){
       let count=0,cur=new Date(td);
-      while(cur<=target){count++;cur.setMonth(cur.getMonth()+1);}
+      while(cur<=target&&count<maxRep){count++;cur.setMonth(cur.getMonth()+1);}
+      bal+=amt*count;
+    }
+    else if(t.recurring==='weekdays'){
+      let count=0,cur=new Date(td);
+      while(cur<=target&&count<maxRep){const day=cur.getDay();if(day>=1&&day<=5)count++;cur.setDate(cur.getDate()+1);}
+      bal+=amt*count;
+    }
+    else if(t.recurring==='weekends'){
+      let count=0,cur=new Date(td);
+      while(cur<=target&&count<maxRep){const day=cur.getDay();if(day===0||day===6)count++;cur.setDate(cur.getDate()+1);}
       bal+=amt*count;
     }
   });
@@ -620,7 +852,7 @@ function render(){
     const shown=info.transactions.slice(0,2);
     shown.forEach(t=>{
       const p=document.createElement('div');
-      p.className='pill '+t.type;
+      p.className='pill '+t.type+(t.confirmed===false?' unconfirmed':'');
       p.textContent=(t.type==='income'?'+':'-')+'$'+Number(t.amount).toFixed(0)+' '+t.name;
       pills.appendChild(p);
     });
@@ -675,14 +907,18 @@ function renderPanel(mData){
   } else {
     html+='<div class="tx-list">';
     txs.forEach(t=>{
-      html+='<div class="tx-card">';
+      html+='<div class="tx-card'+(t.confirmed===false?' unconfirmed':'')+'">';
       html+='<div class="tx-dot '+t.type+'"></div>';
       html+='<div class="tx-info"><div class="tx-name">'+escHtml(t.name);
       if(t.recurring!=='none') html+='<span class="rec-badge">'+recLabel(t.recurring)+'</span>';
+      if(t.confirmed===false) html+='<span class="unconfirmed-badge">Unconfirmed</span>';
       html+='</div>';
       html+='<div class="tx-sub">'+(t.type==='income'?'Income':'Expense');
-      if(t.recurring!=='none') html+=' · Recurs '+t.recurring;
-      html+=' · from '+formatShortDate(t.date)+'</div></div>';
+      if(t.recurring!=='none') html+=' · '+recLabel(t.recurring);
+      if(t.repetitions) html+=' · '+t.repetitions+'x';
+      html+=' · from '+formatShortDate(t.date)+'</div>';
+      if(t.notes) html+='<div class="tx-notes">'+escHtml(t.notes)+'</div>';
+      html+='</div>';
       html+='<span class="tx-amt '+t.type+'">'+(t.type==='income'?'+':'-')+fmtMoney(Number(t.amount))+'</span>';
       html+='<div class="tx-btns">';
       html+='<button class="icon-btn" onclick="openEdit(\''+t.id+'\')">&#9998;</button>';
@@ -714,6 +950,10 @@ function openAdd(){
   document.getElementById('f-amount').value='';
   document.getElementById('f-date').value=state.selectedDate||fmtDate(new Date());
   document.getElementById('f-recur').value='none';
+  document.getElementById('f-repetitions').value='';
+  document.getElementById('f-repetitions-wrap').style.display='none';
+  document.getElementById('f-notes').value='';
+  document.getElementById('f-confirmed').checked=true;
   document.getElementById('btn-save').textContent='Add';
   document.getElementById('btn-del-tx').style.display='none';
   setType('expense');
@@ -733,6 +973,10 @@ function openEdit(id){
   document.getElementById('f-amount').value=t.amount;
   document.getElementById('f-date').value=t.date;
   document.getElementById('f-recur').value=t.recurring;
+  document.getElementById('f-repetitions').value=t.repetitions||'';
+  document.getElementById('f-repetitions-wrap').style.display=t.recurring==='none'?'none':'';
+  document.getElementById('f-notes').value=t.notes||'';
+  document.getElementById('f-confirmed').checked=t.confirmed!==false;
   document.getElementById('btn-save').textContent='Save';
   document.getElementById('btn-del-tx').style.display='block';
   setType(t.type);
@@ -748,14 +992,18 @@ function saveTx(){
   const amount=parseFloat(document.getElementById('f-amount').value);
   const date=document.getElementById('f-date').value;
   const recurring=document.getElementById('f-recur').value;
+  const notes=document.getElementById('f-notes').value.trim();
+  const confirmed=document.getElementById('f-confirmed').checked;
+  const repRaw=parseInt(document.getElementById('f-repetitions').value);
+  const repetitions=(recurring!=='none'&&!isNaN(repRaw)&&repRaw>0)?repRaw:null;
   let ok=true;
   if(!name){document.getElementById('f-name').classList.add('err');ok=false;}else document.getElementById('f-name').classList.remove('err');
   if(!amount||amount<=0||isNaN(amount)){document.getElementById('f-amount').classList.add('err');ok=false;}else document.getElementById('f-amount').classList.remove('err');
   if(!ok) return;
   if(state.editingId){
-    state.transactions=state.transactions.map(t=>t.id===state.editingId?{...t,name,amount,type:state.modalType,date,recurring}:t);
+    state.transactions=state.transactions.map(t=>t.id===state.editingId?{...t,name,amount,type:state.modalType,date,recurring,notes,confirmed,repetitions}:t);
   } else {
-    state.transactions.push({id:uid(),name,amount,type:state.modalType,date,recurring});
+    state.transactions.push({id:uid(),name,amount,type:state.modalType,date,recurring,notes,confirmed,repetitions});
   }
   save(); closeModal(); render();
 }
@@ -763,6 +1011,392 @@ function saveTx(){
 function deleteTx(id){
   state.transactions=state.transactions.filter(t=>t.id!==id);
   save(); closeModal(); render();
+}
+
+// ── CSV Import ────────────────────────────────────────────────────────────────
+let csvState={file:null,headers:[],rows:[],parsed:[]};
+
+const CSV_PRESETS={
+  'capital-one-credit':{dateCol:'Transaction Date',nameCol:'Description',typeMode:'debit-credit',debitCol:'Debit',creditCol:'Credit'},
+  'capital-one-checking':{dateCol:'Transaction Date',nameCol:'Transaction Description',typeMode:'type-col',amountCol:'Transaction Amount',typeCol:'Transaction Type',debitLabel:'Debit',creditLabel:'Credit'},
+  'chase':{dateCol:'Transaction Date',nameCol:'Description',typeMode:'signed',amountCol:'Amount'}
+};
+
+function parseCSVText(text){
+  const lines=text.split(/\r?\n/);
+  if(lines.length<2) return{headers:[],rows:[]};
+  const parseRow=line=>{
+    const cols=[];let cur='',inQ=false;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(c==='"'){inQ=!inQ;}
+      else if(c===','&&!inQ){cols.push(cur.trim());cur='';}
+      else{cur+=c;}
+    }
+    cols.push(cur.trim());
+    return cols;
+  };
+  const headers=parseRow(lines[0]);
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    const line=lines[i].trim();if(!line)continue;
+    const cols=parseRow(line);
+    const row={};headers.forEach((h,idx)=>{row[h]=cols[idx]||'';});
+    rows.push(row);
+  }
+  return{headers,rows};
+}
+
+const CSV_TX_PREFIXES=[
+  {p:/^debit card purchase\s*-\s*/i,       label:'Debit Card Purchase'},
+  {p:/^digital card purchase\s*-\s*/i,     label:'Digital Card Purchase'},
+  {p:/^debit card money received\s*-\s*/i, label:'Debit Card Money Received'},
+  {p:/^withdrawal from\s+/i,               label:'Withdrawal'},
+  {p:/^deposit from\s+/i,                  label:'Deposit'},
+  {p:/^zelle money received from\s+/i,     label:'Zelle Received'},
+  {p:/^zelle transfer to\s+/i,             label:'Zelle Transfer'},
+  {p:/^zelle transfer from\s+/i,           label:'Zelle Transfer'},
+  {p:/^purchase authorized on \d+\/\d+\s+/i, label:'Purchase'},
+  {p:/^pos purchase\s*-\s*/i,              label:'POS Purchase'},
+];
+function parseCSVDescription(raw){
+  for(const{p,label}of CSV_TX_PREFIXES){
+    const m=raw.match(p);
+    if(m) return{name:raw.slice(m[0].length).trim(),prefix:label};
+  }
+  return{name:raw,prefix:null};
+}
+
+function csvParseDate(raw){
+  const s=raw.trim();
+  const d1=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(d1) return s;
+  const d2=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(d2) return d2[3]+'-'+d2[1].padStart(2,'0')+'-'+d2[2].padStart(2,'0');
+  // 2-digit year: MM/DD/YY → assume 2000s
+  const d3=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/);
+  if(d3) return '20'+d3[3]+'-'+d3[1].padStart(2,'0')+'-'+d3[2].padStart(2,'0');
+  return null;
+}
+
+function applyCSVMapping(rows,mapping){
+  const result=[];
+  rows.forEach(row=>{
+    const dateRaw=row[mapping.dateCol]||'';
+    const rawDesc=(row[mapping.nameCol]||'').trim();
+    const{name,prefix}=parseCSVDescription(rawDesc);
+    const date=csvParseDate(dateRaw);
+    if(!date||!name) return;
+    let amount=0,type='expense';
+    if(mapping.typeMode==='debit-credit'){
+      const debit=parseFloat((row[mapping.debitCol]||'').replace(/[$,]/g,''));
+      const credit=parseFloat((row[mapping.creditCol]||'').replace(/[$,]/g,''));
+      if(!isNaN(credit)&&credit>0){amount=credit;type='income';}
+      else if(!isNaN(debit)&&debit>0){amount=debit;type='expense';}
+      else return;
+    }else if(mapping.typeMode==='type-col'){
+      // Amount is always positive; a separate column indicates Debit vs Credit
+      const val=parseFloat((row[mapping.amountCol]||'').replace(/[$,]/g,''));
+      if(isNaN(val)||val===0) return;
+      amount=Math.abs(val);
+      const txType=(row[mapping.typeCol]||'').trim();
+      type=txType===mapping.creditLabel?'income':'expense';
+    }else{
+      const col=mapping.amountCol||'';
+      const val=parseFloat((row[col]||'').replace(/[$,]/g,''));
+      if(isNaN(val)||val===0) return;
+      if(mapping.typeMode==='signed'){
+        if(val>0){amount=val;type='income';}else{amount=Math.abs(val);type='expense';}
+      }else{// signed-inv
+        if(val>0){amount=val;type='expense';}else{amount=Math.abs(val);type='income';}
+      }
+    }
+    if(amount<=0) return;
+    result.push({date,name,prefix,amount:amount.toFixed(2),type,_dup:findCSVDuplicate(date,name,amount)});
+  });
+  return result;
+}
+
+function findCSVDuplicate(date,name,amount){
+  const amt=parseFloat(amount);
+  const nl=name.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const nameSim=(tn)=>{const short=Math.min(tn.length,nl.length,10);return tn===nl||(short>=4&&tn.slice(0,short)===nl.slice(0,short));};
+  // Build ±1 day set
+  const adjDates=new Set([date]);
+  try{
+    const d=parseDate(date);
+    const dm=new Date(d);dm.setDate(d.getDate()-1);adjDates.add(fmtDate(dm));
+    const dp=new Date(d);dp.setDate(d.getDate()+1);adjDates.add(fmtDate(dp));
+  }catch(e){}
+  let exactMatch=null,likelyMatch=null,nearbyMatch=null;
+  for(const t of state.transactions){
+    if(Math.abs(Number(t.amount)-amt)>0.01) continue;
+    const tn=t.name.toLowerCase().replace(/[^a-z0-9]/g,'');
+    const csvImported=t.notes&&t.notes.startsWith('Imported from CSV');
+    if(t.date===date){
+      if(!exactMatch) exactMatch=t;
+      if((nameSim(tn)||csvImported)&&!likelyMatch) likelyMatch=t;
+    } else if(adjDates.has(t.date)&&nameSim(tn)&&!nearbyMatch){
+      nearbyMatch=t;
+    }
+  }
+  if(likelyMatch) return{match:likelyMatch,confidence:'likely'};
+  if(exactMatch) return{match:exactMatch,confidence:'exact'};
+  if(nearbyMatch) return{match:nearbyMatch,confidence:'nearby'};
+  return null;
+}
+
+function getMappingFromUI(){
+  const preset=document.getElementById('csv-preset').value;
+  if(preset!=='custom') return{...CSV_PRESETS[preset]};
+  const typeMode=document.getElementById('csv-type-mode').value;
+  return{
+    dateCol:document.getElementById('csv-col-date').value,
+    nameCol:document.getElementById('csv-col-name').value,
+    typeMode,
+    amountCol:document.getElementById('csv-col-amount')?.value,
+    debitCol:document.getElementById('csv-col-debit')?.value,
+    creditCol:document.getElementById('csv-col-credit')?.value
+  };
+}
+
+function openCSVImport(){
+  document.getElementById('csv-file-input').click();
+}
+
+function handleCSVFile(input){
+  const file=input.files[0];
+  if(!file) return;
+  input.value='';
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const{headers,rows}=parseCSVText(e.target.result);
+    csvState={file,headers,rows,parsed:[]};
+    openCSVModal();
+  };
+  reader.readAsText(file);
+}
+
+function openCSVModal(){
+  document.getElementById('csv-modal-title').textContent='Import CSV — '+csvState.file.name;
+  populateCSVColSelects();
+  document.getElementById('csv-preset').value='capital-one-credit';
+  renderCSVPresetControls();
+  refreshCSVPreview();
+  document.getElementById('csv-backdrop').classList.add('open');
+}
+
+function closeCSVModal(){
+  document.getElementById('csv-backdrop').classList.remove('open');
+}
+
+function populateCSVColSelects(){
+  const opts='<option value="">— select —</option>'+csvState.headers.map(h=>`<option value="${escHtml(h)}">${escHtml(h)}</option>`).join('');
+  ['csv-col-date','csv-col-name','csv-col-amount','csv-col-debit','csv-col-credit'].forEach(id=>{
+    const el=document.getElementById(id);if(el) el.innerHTML=opts;
+  });
+}
+
+function renderCSVPresetControls(){
+  const preset=document.getElementById('csv-preset').value;
+  const wrap=document.getElementById('csv-custom-wrap');
+  if(preset==='custom'){wrap.style.display='flex';updateCSVTypeModeUI();}
+  else{wrap.style.display='none';}
+}
+
+function updateCSVTypeModeUI(){
+  const mode=document.getElementById('csv-type-mode').value;
+  document.getElementById('csv-single-wrap').style.display=mode==='debit-credit'?'none':'';
+  document.getElementById('csv-debit-credit-wrap').style.display=mode==='debit-credit'?'':'none';
+}
+
+function refreshCSVPreview(){
+  const mapping=getMappingFromUI();
+  if(!mapping||!mapping.dateCol||!mapping.nameCol){
+    document.getElementById('csv-preview-body').innerHTML='<tr><td colspan="6" class="csv-empty">Configure column mapping above.</td></tr>';
+    updateCSVImportCount(0);return;
+  }
+  csvState.parsed=applyCSVMapping(csvState.rows,mapping);
+  renderCSVPreviewTable(csvState.parsed);
+}
+
+function csvMatchBadgeHtml(dup,manualMatch){
+  if(manualMatch) return`<span class="dup-badge dup-manual">Matched · "${escHtml(manualMatch.name)}" (${manualMatch.date})</span>`;
+  if(!dup) return'';
+  const cls=dup.confidence==='exact'?'dup-exact':dup.confidence==='likely'?'dup-likely':'dup-nearby';
+  const lbl=dup.confidence==='exact'?'Exact Match':dup.confidence==='likely'?'Likely Dup':'Nearby ±1d';
+  return`<span class="dup-badge ${cls}">${lbl} · "${escHtml(dup.match.name)}"</span>`;
+}
+
+function renderCSVPreviewTable(parsed,preserveChecks){
+  const tbody=document.getElementById('csv-preview-body');
+  if(!parsed.length){
+    tbody.innerHTML='<tr><td colspan="5" class="csv-empty">No transactions found. Try a different format.</td></tr>';
+    updateCSVImportCount(0);return;
+  }
+  tbody.innerHTML=parsed.map((t,i)=>{
+    const dup=t._dup;
+    const manualMatch=t._manualMatch||null;
+    const activeMatch=manualMatch||(dup?dup.match:null);
+    const defaultChk=manualMatch?false:(!dup||dup.confidence==='nearby');
+    const chk=preserveChecks&&preserveChecks[i]!==undefined?preserveChecks[i]:defaultChk;
+    const color=t.type==='income'?'#16a34a':'#dc2626';
+    const rowCls=!manualMatch&&dup?(dup.confidence==='nearby'?'nearby-row':'dup-row'):'';
+    const badge=csvMatchBadgeHtml(dup,manualMatch);
+    const btnLbl=activeMatch?'Change':'Match';
+    const clearBtn=manualMatch?`<button class="csv-match-btn" style="color:#b91c1c;border-color:#fca5a5" onclick="clearCSVMatch(${i})">Clear</button>`:'';
+    const replaceChk=activeMatch?`<label class="csv-replace-row"><input type="checkbox" onchange="toggleCSVReplace(${i},this.checked)" ${t._replaceFormat?'checked':''}> Update existing name</label>`:'';
+    return`<tr class="${rowCls}">
+      <td><input type="checkbox" class="csv-row-chk" data-idx="${i}" ${chk?'checked':''}></td>
+      <td style="white-space:nowrap">${escHtml(t.date)}</td>
+      <td>${escHtml(t.name)}</td>
+      <td style="color:${color};font-weight:600;white-space:nowrap">${t.type==='income'?'+':'-'}$${Number(t.amount).toFixed(2)}</td>
+      <td><div class="csv-match-cell">
+        <div class="csv-match-row">${badge}<button class="csv-match-btn" onclick="openMatchPicker(${i})">${btnLbl}</button>${clearBtn}</div>
+        ${replaceChk}
+      </div></td>
+    </tr>`;
+  }).join('');
+  tbody.querySelectorAll('.csv-row-chk').forEach(chk=>chk.addEventListener('change',()=>updateCSVImportCount()));
+  updateCSVSelectAllState();
+  updateCSVImportCount();
+}
+
+function updateCSVSelectAllState(){
+  const all=document.querySelectorAll('.csv-row-chk');
+  const checked=document.querySelectorAll('.csv-row-chk:checked');
+  const sa=document.getElementById('csv-sel-all');
+  if(sa){sa.checked=checked.length===all.length&&all.length>0;sa.indeterminate=checked.length>0&&checked.length<all.length;}
+}
+
+function updateCSVImportCount(override){
+  const n=override!==undefined?override:document.querySelectorAll('.csv-row-chk:checked').length;
+  document.getElementById('csv-import-count').textContent=n+' selected';
+  document.getElementById('btn-csv-confirm').textContent='Import '+n;
+  updateCSVSelectAllState();
+}
+
+function csvSelectAll(checked){
+  document.querySelectorAll('.csv-row-chk').forEach(c=>{c.checked=checked;});
+  updateCSVImportCount();
+}
+
+function confirmCSVImport(){
+  const filename=csvState.file.name;
+  const toAdd=[];
+  // Collect all updates keyed by existing transaction id
+  const updates=new Map();
+  const applyUpdate=(tx,patch)=>{
+    const cur=updates.get(tx.id)||{...tx};
+    Object.assign(cur,patch);
+    updates.set(tx.id,cur);
+  };
+  csvState.parsed.forEach((t,i)=>{
+    const chk=document.querySelector(`.csv-row-chk[data-idx="${i}"]`);
+    const manualMatch=t._manualMatch||null;
+    const autoMatch=t._dup?t._dup.match:null;
+    const activeMatch=manualMatch||autoMatch;
+    // Manual match: append CSV note to existing transaction
+    if(manualMatch){
+      const csvNote='Matched from CSV: '+filename;
+      const existing=updates.get(manualMatch.id)||manualMatch;
+      const existingNotes=existing.notes||'';
+      if(!existingNotes.includes(csvNote)){
+        applyUpdate(manualMatch,{notes:existingNotes?existingNotes+'\n'+csvNote:csvNote});
+      }
+    }
+    // Name replacement (manual or auto match with replace flag)
+    if(activeMatch&&t._replaceFormat) applyUpdate(activeMatch,{name:t.name});
+    // Import as new transaction
+    if(chk&&chk.checked){
+      const noteLines=['Imported from CSV: '+filename];
+      if(t.prefix) noteLines.push('Type: '+t.prefix);
+      toAdd.push({id:uid(),name:t.name,amount:t.amount,type:t.type,date:t.date,
+        recurring:'none',confirmed:true,notes:noteLines.join('\n'),repetitions:null});
+    }
+  });
+  // Apply updates to existing transactions
+  if(updates.size)
+    state.transactions=state.transactions.map(t=>updates.has(t.id)?updates.get(t.id):t);
+  if(toAdd.length) state.transactions.push(...toAdd);
+  if(toAdd.length||updates.size){
+    save();render();
+    const s=document.getElementById('import-status');
+    if(s){
+      const parts=[];
+      if(toAdd.length) parts.push('imported '+toAdd.length+' transaction'+(toAdd.length!==1?'s':''));
+      if(updates.size) parts.push('updated '+updates.size+' existing');
+      s.textContent='✓ CSV: '+parts.join(', ')+'.';
+      s.className='import-status ok';setTimeout(()=>{if(s)s.textContent='';},4000);
+    }
+  }
+  closeCSVModal();
+}
+
+// ── CSV Match Picker ──────────────────────────────────────────────────────────
+let csvMatchPickerIdx=-1;
+
+function saveCSVCheckStates(){
+  const s={};document.querySelectorAll('.csv-row-chk').forEach(c=>{s[c.dataset.idx]=c.checked;});return s;
+}
+function restoreCSVCheckStates(states){
+  document.querySelectorAll('.csv-row-chk').forEach(c=>{if(states[c.dataset.idx]!==undefined)c.checked=states[c.dataset.idx];});
+  updateCSVImportCount();
+}
+
+function openMatchPicker(idx){
+  csvMatchPickerIdx=idx;
+  document.getElementById('csv-match-search').value='';
+  renderMatchPickerList('');
+  document.getElementById('csv-match-picker').classList.add('open');
+}
+function closeMatchPicker(){
+  document.getElementById('csv-match-picker').classList.remove('open');
+  csvMatchPickerIdx=-1;
+}
+
+function renderMatchPickerList(query){
+  const rowDate=csvMatchPickerIdx>=0?csvState.parsed[csvMatchPickerIdx]?.date:null;
+  const q=query.toLowerCase();
+  let txs=state.transactions.filter(t=>!q||t.name.toLowerCase().includes(q)||t.date.includes(q));
+  if(rowDate){
+    const rowMs=parseDate(rowDate).getTime();
+    txs=[...txs].sort((a,b)=>Math.abs(parseDate(a.date).getTime()-rowMs)-Math.abs(parseDate(b.date).getTime()-rowMs));
+  }
+  const list=document.getElementById('csv-match-list');
+  if(!txs.length){list.innerHTML='<div style="text-align:center;padding:20px;color:#94a3b8;font-size:12px">No transactions found.</div>';return;}
+  list.innerHTML=txs.slice(0,60).map(t=>{
+    const color=t.type==='income'?'#16a34a':'#dc2626';
+    return`<div class="csv-match-item" onclick="selectCSVMatch('${t.id}')">
+      <div class="cmi-dot" style="background:${color}"></div>
+      <div class="cmi-name">${escHtml(t.name)}</div>
+      <div class="cmi-date">${t.date}</div>
+      <div class="cmi-amt" style="color:${color}">${t.type==='income'?'+':'-'}$${Number(t.amount).toFixed(2)}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectCSVMatch(txId){
+  if(csvMatchPickerIdx<0) return;
+  const tx=state.transactions.find(t=>t.id===txId);
+  if(!tx) return;
+  const checks=saveCSVCheckStates();
+  checks[csvMatchPickerIdx]=false; // uncheck — it's matched to existing
+  csvState.parsed[csvMatchPickerIdx]._manualMatch=tx;
+  renderCSVPreviewTable(csvState.parsed,checks);
+  closeMatchPicker();
+}
+
+function clearCSVMatch(idx){
+  const checks=saveCSVCheckStates();
+  checks[idx]=true;
+  delete csvState.parsed[idx]._manualMatch;
+  delete csvState.parsed[idx]._replaceFormat;
+  renderCSVPreviewTable(csvState.parsed,checks);
+}
+
+function toggleCSVReplace(idx,checked){
+  csvState.parsed[idx]._replaceFormat=checked;
 }
 
 // ── Export / Import ───────────────────────────────────────────────────────────
@@ -791,10 +1425,14 @@ function importData(input){
       const data=JSON.parse(e.target.result);
       if(typeof data.startingBalance==='undefined'||!Array.isArray(data.transactions))
         throw new Error('Invalid file format');
-      // Validate each transaction has required fields
+      // Validate each transaction has required fields; normalize optional new fields
       data.transactions.forEach(t=>{
-        if(!t.id||!t.name||!t.date||!t.type||!t.recurring)
+        if(!t.id||!t.name||!t.date||!t.type)
           throw new Error('Malformed transaction entry');
+        if(!t.recurring) t.recurring='none';
+        if(t.confirmed===undefined) t.confirmed=true;
+        if(!t.notes) t.notes='';
+        if(!t.repetitions) t.repetitions=null;
       });
       state.startingBalance=Number(data.startingBalance)||0;
       state.transactions=data.transactions;
@@ -895,10 +1533,20 @@ document.getElementById('btn-save-bal').onclick=saveBalance;
 // Close modals on backdrop click
 document.getElementById('modal-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
 document.getElementById('settings-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSettings();});
+document.getElementById('csv-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)closeCSVModal();});
+
+// Show/hide repetitions field when recurrence changes
+document.getElementById('f-recur').addEventListener('change',function(){
+  document.getElementById('f-repetitions-wrap').style.display=this.value==='none'?'none':'';
+  if(this.value==='none') document.getElementById('f-repetitions').value='';
+});
 
 // Keyboard shortcut: Escape closes modals
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){ closeModal(); closeSettings(); }
+  if(e.key==='Escape'){
+    if(document.getElementById('csv-match-picker').classList.contains('open')){closeMatchPicker();return;}
+    closeModal(); closeSettings(); closeCSVModal();
+  }
   if((e.key==='Enter')&&document.getElementById('modal-backdrop').classList.contains('open')) saveTx();
 });
 
